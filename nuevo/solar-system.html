@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tu Eres y Sera Mi Universo</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #000011;
+      color: white;
+      overflow: hidden;
+    }
+
+    #canvas-container {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .controls {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.8);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      max-width: 250px;
+    }
+
+    .controls h3 {
+      color: #ffd700;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+
+    .control-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid #666;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s;
+      flex: 1;
+      min-width: 100px;
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: #999;
+    }
+
+    button.active {
+      background: rgba(255, 215, 0, 0.3);
+      border-color: #ffd700;
+    }
+
+    .instructions {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      font-size: 12px;
+      color: #ccc;
+      line-height: 1.4;
+    }
+
+    .planet-info {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      max-width: 320px;
+      display: none;
+    }
+
+    .planet-info h3 {
+      color: #ffd700;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .planet-info p {
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+
+    .planet-info .description {
+      color: #ccc;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .close-btn {
+      margin-top: 15px;
+      width: 100%;
+    }
+
+    .music-player {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.9);
+      padding: 15px;
+      border-radius: 10px;
+      border: 2px solid #ffd700;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+      max-width: 280px;
+    }
+
+    .music-player h3 {
+      color: #ffd700;
+      margin-bottom: 12px;
+      text-align: center;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .music-player h3::before {
+      content: '🎵';
+      font-size: 18px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.2);
+      }
+    }
+
+    .audio-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .play-pause-btn {
+      background: rgba(255, 215, 0, 0.3);
+      border: 2px solid #ffd700;
+      color: #ffd700;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .play-pause-btn:hover {
+      background: rgba(255, 215, 0, 0.5);
+      transform: scale(1.1);
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .volume-control span {
+      color: #ffd700;
+      font-size: 16px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffd700;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 8px #ffd700;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffd700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s;
+    }
+
+    input[type="range"]::-moz-range-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 8px #ffd700;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      overflow: hidden;
+      cursor: pointer;
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd700, #ffed4e);
+      width: 0%;
+      transition: width 0.1s;
+    }
+
+    .time-display {
+      display: flex;
+      justify-content: space-between;
+      color: #ccc;
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+
+    .music-status {
+      text-align: center;
+      color: #ffd700;
+      font-size: 11px;
+      font-style: italic;
+    }
+
+    .upload-instruction {
+      background: rgba(255, 100, 100, 0.15);
+      border: 1px solid #ff6666;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: #ffcccc;
+      line-height: 1.4;
+    }
+
+    .upload-instruction strong {
+      color: #ffd700;
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="controls">
+    <h3>Como Usar:</h3>
+    <div class="control-buttons">
+      <button id="playPauseBtn">⏸️ Pausar</button>
+    </div>
+    <div class="instructions">
+      🖱️ Arrastra para rotar<br>
+      🔄 Rueda para zoom<br>
+      👆 Clic en planetas para info
+    </div>
+  </div>
+
+  <div class="planet-info" id="planetInfo">
+    <h3 id="planetName"></h3>
+    <p><strong>Distancia del Sol:</strong> <span id="planetDistance"></span></p>
+    <p><strong>Diámetro:</strong> <span id="planetDiameter"></span></p>
+    <p class="description" id="planetDescription"></p>
+    <button class="close-btn" onclick="closePlanetInfo()">Cerrar</button>
+  </div>
+
+  <div class="music-player">
+    <h3>Reproductor</h3>
+    
+    <audio id="audioPlayer" loop>
+      <source src="The_Mar_as_-_No_One_Noticed_Unreleased_(mp3.pm).mp3" type="audio/mpeg">
+      Tu navegador no soporta el elemento de audio.
+    </audio>
+
+    <div class="progress-bar" id="progressBar" onclick="seekAudio(event)">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="time-display">
+      <span id="currentTime">0:00</span>
+      <span id="duration">0:00</span>
+    </div>
+
+    <div class="audio-controls">
+      <button class="play-pause-btn" id="audioPlayBtn" onclick="toggleAudio()">▶️</button>
+      
+      <div class="volume-control">
+        <span>🔊</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="70" onchange="changeVolume()">
+      </div>
+    </div>
+
+    <div class="music-status" id="musicStatus">Listo para reproducir</div>
+
+  </div>
+
+  <script>
+    // ========================================
+    // CONFIGURACIÓN DE PLANETAS
+    // ========================================
+    const planetsData = [
+      {
+        name: 'Sol',
+        size: 5,
+        distance: 0,
+        speed: 0,
+        color: 0xffff00,
+        initialAngle: 0,
+        info: {
+          name: 'Sol',
+          distance: 'A un latido de mí',
+          diameter: 'Tan grande como todo lo que siento por ti',
+          description: 'Sol porque iluminas mi vida, me das calor cuando todo se enfría y haces que mis días tengan sentido. Dondequiera que estés, mi mundo brilla contigo.'
+        }
+      },
+      {
+        name: 'Mercurio',
+        size: 0.8,
+        distance: 8,
+        speed: 0.01,
+        color: 0x8c7853,
+        initialAngle: 0.4,
+        info: {
+          name: 'Mercurio',
+          distance: 'Tan cerca de tus pensamientos',
+          diameter: 'Pequeña pero capaz de encender mi mundo',
+          description: 'Mercurio porque tu energía rápida y brillante hace que todo a mi alrededor cobre vida. Contigo, cada momento es intenso y único.'
+        }
+      },
+      {
+        name: 'Venus',
+        size: 1.2,
+        distance: 11,
+        speed: 0.01,
+        color: 0xffc649,
+        initialAngle: 1.2,
+        info: {
+          name: 'Venus',
+          distance: 'Tan cerca de mis sueños',
+          diameter: 'Bella y llena de encanto',
+          description: 'Venus porque eres mi musa, la que inspira mis pensamientos más dulces y hace que todo mi mundo se llene de armonía y belleza. Tu presencia lo embellece todo.'
+        }
+      },
+      {
+        name: 'Tierra',
+        size: 1.3,
+        distance: 14,
+        speed: 0.01,
+        color: 0x6b93d6,
+        initialAngle: 2.3,
+        info: {
+          name: 'Tierra',
+          distance: 'El centro de todo lo que siento',
+          diameter: 'Llena de vida y magia',
+          description: 'Tierra porque eres mi hogar, el lugar donde todo cobra sentido y donde quiero estar siempre. Contigo florecen mis días y mis sueños se hacen realidad.'
+        }
+      },
+      {
+        name: 'Marte',
+        size: 1.0,
+        distance: 17,
+        speed: 0.01,
+        color: 0xc1440e,
+        initialAngle: 3.7,
+        info: {
+          name: 'Marte',
+          distance: 'Tan cerca de mi corazón valiente',
+          diameter: 'Pequeña pero llena de pasión',
+          description: 'Marte porque tu energía intensa y tu fuerza hacen que todo a mi alrededor se mueva más rápido. Contigo cada momento es una aventura.'
+        }
+      },
+      {
+        name: 'Júpiter',
+        size: 3.5,
+        distance: 22,
+        speed: 0.01,
+        color: 0xd8ca9d,
+        initialAngle: 4.5,
+        info: {
+          name: 'Júpiter',
+          distance: 'Tan grande como mi admiración por ti',
+          diameter: 'Inmensa y llena de luz',
+          description: 'Júpiter porque tu presencia domina mi mundo, tu sonrisa llena todo y tu fuerza inspira todo lo que hago. Eres mi gigante de felicidad.'
+        }
+      },
+      {
+        name: 'Saturno',
+        size: 3.0,
+        distance: 27,
+        speed: 0.01,
+        color: 0xfad5a5,
+        initialAngle: 5.6,
+        info: {
+          name: 'Saturno',
+          distance: 'Rodeada de mi admiración constante',
+          diameter: 'Hermosa y elegante',
+          description: 'Saturno porque tus detalles y tu brillo me fascinan, como tus anillos que envuelven todo en belleza. Contigo todo se siente especial y único.'
+        }
+      },
+      {
+        name: 'Urano',
+        size: 2.0,
+        distance: 32,
+        speed: 0.01,
+        color: 0x4fd0e7,
+        initialAngle: 0.9,
+        info: {
+          name: 'Urano',
+          distance: 'Tan única como tu forma de ser',
+          diameter: 'Inusual y fascinante',
+          description: 'Urano porque tu originalidad y tu forma de ver el mundo me sorprenden siempre. Contigo todo se siente diferente y emocionante.'
+        }
+      },
+      {
+        name: 'Neptuno',
+        size: 1.9,
+        distance: 36,
+        speed: 0.01,
+        color: 0x4b70dd,
+        initialAngle: 2.8,
+        info: {
+          name: 'Neptuno',
+          distance: 'Profunda como mis sentimientos por ti',
+          diameter: 'Misteriosa y encantadora',
+          description: 'Neptuno porque tu presencia es intensa y tu misterio me atrae. Cada instante contigo es como navegar en un océano de emociones.'
+        }
+      }
+    ];
+
+    // Variables globales
+    let scene, camera, renderer, planets = [];
+    let isPlaying = true;
+    let speed = 1.0;
+    let mouseDown = false;
+    let mouseX = 0, mouseY = 0;
+    let cameraAngleX = 0.3, cameraAngleY = 0;
+    let cameraDistance = 50;
+    let textMesh;
+    let textRingGroup;
+    let lightFlashes = [];
+    let audioPlayer;
+    let isAudioPlaying = false;
+
+    // ========================================
+    // FUNCIONES DE AUDIO
+    // ========================================
+    function toggleAudio() {
+      audioPlayer = document.getElementById('audioPlayer');
+      const playBtn = document.getElementById('audioPlayBtn');
+      const status = document.getElementById('musicStatus');
+
+      if (audioPlayer.paused) {
+        audioPlayer.play().then(() => {
+          playBtn.textContent = '⏸️';
+          status.textContent = '♫ Reproduciendo...';
+          isAudioPlaying = true;
+        }).catch(error => {
+          console.error('Error al reproducir:', error);
+          status.textContent = '⚠️ Verifica que music.mp3 exista';
+        });
+      } else {
+        audioPlayer.pause();
+        playBtn.textContent = '▶️';
+        status.textContent = 'Pausado';
+        isAudioPlaying = false;
+      }
+    }
+
+    function changeVolume() {
+      audioPlayer = document.getElementById('audioPlayer');
+      const volumeSlider = document.getElementById('volumeSlider');
+      audioPlayer.volume = volumeSlider.value / 100;
+    }
+
+    function seekAudio(event) {
+      audioPlayer = document.getElementById('audioPlayer');
+      const progressBar = document.getElementById('progressBar');
+      const clickX = event.offsetX;
+      const width = progressBar.offsetWidth;
+      const duration = audioPlayer.duration;
+      
+      audioPlayer.currentTime = (clickX / width) * duration;
+    }
+
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function updateProgress() {
+      audioPlayer = document.getElementById('audioPlayer');
+      const progressFill = document.getElementById('progressFill');
+      const currentTimeEl = document.getElementById('currentTime');
+      const durationEl = document.getElementById('duration');
+
+      if (audioPlayer.duration) {
+        const progress = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+        progressFill.style.width = progress + '%';
+        currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+        durationEl.textContent = formatTime(audioPlayer.duration);
+      }
+    }
+
+    // ========================================
+    // FUNCIONES DE THREE.JS
+    // ========================================
+    function createRomanticText() {
+      const textGroup = new THREE.Group();
+
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      canvas.width = 1400;
+      canvas.height = 128;
+
+      context.fillStyle = 'rgba(0, 0, 0, 0)';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      context.font = 'bold 72px Arial';
+      context.fillStyle = '#FFFFFF';
+      context.strokeStyle = '#FF69B4';
+      context.lineWidth = 2;
+      context.textAlign = 'center';
+      context.shadowColor = '#FFD700';
+      context.shadowBlur = 10;
+
+      const text = 'TU ERES Y SERA MI UNIVERSO';
+
+      context.strokeText(text, canvas.width / 2, 70);
+      context.fillText(text, canvas.width / 2, 70);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+
+      const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        opacity: 0.9
+      });
+
+      const sprite = new THREE.Sprite(material);
+      sprite.scale.set(35, 4.5, 1);
+      sprite.position.set(0, 5, 0);
+
+      textGroup.add(sprite);
+
+      return textGroup;
+    }
+
+    function createTextRing() {
+      const phrases = [
+        'MI RAZÓN',
+        'SOLO TÚ',
+        'MI UNIVERSO',
+        'MI AMOR',
+        'MI TODO',
+        'ERES TÚ',
+        'MI VIDA',
+        'MI CIELO',
+        'MI NIÑA',
+        'MI REINA',
+        'MI TESORO',
+        'MI LUZ',
+        'MI MOTIVO',
+        'MI PAZ',
+        'MI SOLCITO',
+        'MI ALEGRÍA',
+        'MI FUERZA',
+        'MI CORAZÓN',
+        'MI ENCANTO',
+        'MI TERNURA',
+        'MI SUSPIRO',
+        'MI ILUSIÓN',
+        'MI PASIÓN',
+        'MI AURORA',
+        'MI DESTELLO',
+        'MI CARIÑO',
+        'MI DELICIA',
+        'MI HERMOSURA',
+        'MI MELODÍA',
+        'MI ABRAZO FAVORITO',
+        'MI CALMA',
+        'MI CHISPA',
+        'MI BELLEZA',
+        'MI SONRISITA',
+        'MI CONSENTIDA',
+        'MI PREFERIDA',
+        'MI LUZCITA INTERIOR',
+        'MI SIRENA',
+        'MI ESTRELLA',
+        'MI LUNA LLENA',
+        'MI TERNURITA',
+        'MI SUAVE ABRIGO',
+        'MI CALOR',
+        'MI AMANECER BONITO',
+        'MI DESTINO BONITO',
+        'MI DULZURA',
+        'MI ADORADA',
+        'MI PRINCESITA',
+        'MI FLOR',
+        'MI NUBE SUAVE',
+        'MI CONFORT',
+        'MI CARIÑITO'
+      ];
+
+      const group = new THREE.Group();
+      const ringRadius = 42;
+      const numTexts = phrases.length;
+
+      phrases.forEach((phrase, index) => {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.width = 400;
+        canvas.height = 100;
+
+        context.fillStyle = 'rgba(0, 0, 0, 0)';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        context.font = 'bold 36px Arial';
+        context.fillStyle = '#FFD700';
+        context.textAlign = 'center';
+        context.shadowColor = '#FFFFFF';
+        context.shadowBlur = 8;
+
+        context.fillText(phrase, canvas.width / 2, 60);
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.needsUpdate = true;
+
+        const material = new THREE.SpriteMaterial({
+          map: texture,
+          transparent: true,
+          opacity: 0.85
+        });
+
+        const sprite = new THREE.Sprite(material);
+        sprite.scale.set(8, 2, 1);
+
+        const angle = (index / numTexts) * Math.PI * 2;
+        sprite.position.x = Math.cos(angle) * ringRadius;
+        sprite.position.z = Math.sin(angle) * ringRadius;
+        sprite.position.y = 0;
+
+        group.add(sprite);
+      });
+
+      return group;
+    }
+
+    function createLightFlash() {
+      const colors = [0xffffff, 0xffd700, 0xff69b4, 0x87ceeb, 0xffa500, 0xff1493, 0x00ffff];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      
+      const angle = Math.random() * Math.PI * 2;
+      const elevation = Math.random() * Math.PI / 3 + Math.PI / 6;
+      const radius = 100 + Math.random() * 150;
+      
+      const startX = Math.cos(elevation) * Math.cos(angle) * radius;
+      const startY = Math.sin(elevation) * radius;
+      const startZ = Math.cos(elevation) * Math.sin(angle) * radius;
+      
+      const directionAngle = angle + (Math.random() - 0.5) * 0.5;
+      const directionX = Math.cos(directionAngle) * 0.8;
+      const directionY = -0.5 - Math.random() * 0.3;
+      const directionZ = Math.sin(directionAngle) * 0.8;
+      
+      const lineLength = 15 + Math.random() * 25;
+      const points = [];
+      points.push(new THREE.Vector3(startX, startY, startZ));
+      points.push(new THREE.Vector3(
+        startX - directionX * lineLength,
+        startY - directionY * lineLength,
+        startZ - directionZ * lineLength
+      ));
+      
+      const geometry = new THREE.BufferGeometry().setFromPoints(points);
+      const material = new THREE.LineBasicMaterial({
+        color: color,
+        transparent: true,
+        opacity: 1,
+        linewidth: 2
+      });
+      
+      const line = new THREE.Line(geometry, material);
+      
+      line.userData = {
+        startTime: Date.now(),
+        duration: 1000 + Math.random() * 1500,
+        startPosition: new THREE.Vector3(startX, startY, startZ),
+        direction: new THREE.Vector3(directionX, directionY, directionZ),
+        speed: 0.5 + Math.random() * 0.8,
+        lineLength: lineLength,
+        color: color
+      };
+      
+      scene.add(line);
+      lightFlashes.push(line);
+    }
+
+    function updateLightFlashes() {
+      const currentTime = Date.now();
+      
+      if (Math.random() < 0.04) {
+        createLightFlash();
+      }
+      
+      for (let i = lightFlashes.length - 1; i >= 0; i--) {
+        const flash = lightFlashes[i];
+        const elapsed = currentTime - flash.userData.startTime;
+        const progress = elapsed / flash.userData.duration;
+        
+        if (progress >= 1) {
+          scene.remove(flash);
+          flash.geometry.dispose();
+          flash.material.dispose();
+          lightFlashes.splice(i, 1);
+        } else {
+          const movement = flash.userData.speed;
+          const positions = flash.geometry.attributes.position.array;
+          
+          positions[0] += flash.userData.direction.x * movement;
+          positions[1] += flash.userData.direction.y * movement;
+          positions[2] += flash.userData.direction.z * movement;
+          
+          positions[3] += flash.userData.direction.x * movement;
+          positions[4] += flash.userData.direction.y * movement;
+          positions[5] += flash.userData.direction.z * movement;
+          
+          flash.geometry.attributes.position.needsUpdate = true;
+          
+          let opacity;
+          if (progress < 0.1) {
+            opacity = progress / 0.1;
+          } else {
+            opacity = 1 - ((progress - 0.1) / 0.9);
+          }
+          
+          flash.material.opacity = Math.max(0, opacity);
+        }
+      }
+    }
+
+    function init() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000011);
+
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 25, 50);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+      const ambientLight = new THREE.AmbientLight(0x404040, 0.4);
+      scene.add(ambientLight);
+
+      const sunLight = new THREE.PointLight(0xffffff, 2.5, 200);
+      sunLight.position.set(0, 0, 0);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      scene.add(sunLight);
+
+      const textLight = new THREE.DirectionalLight(0xffd700, 1);
+      textLight.position.set(0, 20, 10);
+      textLight.castShadow = true;
+      scene.add(textLight);
+
+      textMesh = createRomanticText();
+      scene.add(textMesh);
+
+      planetsData.forEach((planetData, index) => {
+        const geometry = new THREE.SphereGeometry(planetData.size, 32, 32);
+        let material;
+
+        if (index === 0) {
+          material = new THREE.MeshBasicMaterial({
+            color: 0xffff00,
+            transparent: true,
+            opacity: 0.95
+          });
+        } else {
+          material = new THREE.MeshPhongMaterial({
+            color: planetData.color,
+            shininess: 50
+          });
+        }
+
+        const planet = new THREE.Mesh(geometry, material);
+
+        if (index === 0) {
+          planet.position.set(0, 0, 0);
+        } else {
+          planet.position.x = Math.cos(planetData.initialAngle) * planetData.distance;
+          planet.position.z = Math.sin(planetData.initialAngle) * planetData.distance;
+        }
+
+        planet.castShadow = index !== 0;
+        planet.receiveShadow = index !== 0;
+        planet.userData = {
+          planetInfo: planetData.info,
+          angle: planetData.initialAngle,
+          planetData: planetData,
+          index: index
+        };
+
+        scene.add(planet);
+        planets.push(planet);
+
+        if (index !== 0) {
+          const orbitGeometry = new THREE.BufferGeometry();
+          const orbitPoints = [];
+          for (let i = 0; i <= 64; i++) {
+            const angle = (i / 64) * Math.PI * 2;
+            orbitPoints.push(
+              Math.cos(angle) * planetData.distance,
+              0,
+              Math.sin(angle) * planetData.distance
+            );
+          }
+          orbitGeometry.setAttribute('position', new THREE.Float32BufferAttribute(orbitPoints, 3));
+          const orbitMaterial = new THREE.LineBasicMaterial({
+            color: 0x444444,
+            transparent: true,
+            opacity: 0.3
+          });
+          const orbit = new THREE.Line(orbitGeometry, orbitMaterial);
+          scene.add(orbit);
+        }
+      });
+
+      textRingGroup = createTextRing();
+      scene.add(textRingGroup);
+
+      createStars();
+      setupEventListeners();
+      updateCameraPosition();
+      
+      // Inicializar audio player
+      audioPlayer = document.getElementById('audioPlayer');
+      audioPlayer.addEventListener('timeupdate', updateProgress);
+      audioPlayer.addEventListener('loadedmetadata', () => {
+        document.getElementById('duration').textContent = formatTime(audioPlayer.duration);
+      });
+      
+      animate();
+    }
+
+    function createStars() {
+      const starsGeometry = new THREE.BufferGeometry();
+      const starsCount = 1500;
+      const positions = new Float32Array(starsCount * 3);
+
+      for (let i = 0; i < starsCount * 3; i++) {
+        positions[i] = (Math.random() - 0.5) * 1000;
+      }
+
+      starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      const starsMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 1.5 });
+      const stars = new THREE.Points(starsGeometry, starsMaterial);
+      scene.add(stars);
+    }
+
+    function setupEventListeners() {
+      renderer.domElement.addEventListener('mousedown', onMouseDown);
+      renderer.domElement.addEventListener('mouseup', onMouseUp);
+      renderer.domElement.addEventListener('mousemove', onMouseMove);
+      renderer.domElement.addEventListener('wheel', onWheel);
+      renderer.domElement.addEventListener('click', onMouseClick);
+
+      document.getElementById('playPauseBtn').addEventListener('click', togglePlayPause);
+
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function onMouseDown(event) {
+      mouseDown = true;
+      mouseX = event.clientX;
+      mouseY = event.clientY;
+    }
+
+    function onMouseUp() {
+      mouseDown = false;
+    }
+
+    function onMouseMove(event) {
+      if (!mouseDown) return;
+
+      const deltaX = event.clientX - mouseX;
+      const deltaY = event.clientY - mouseY;
+
+      cameraAngleY += deltaX * 0.01;
+      cameraAngleX += deltaY * 0.01;
+      cameraAngleX = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, cameraAngleX));
+
+      mouseX = event.clientX;
+      mouseY = event.clientY;
+
+      updateCameraPosition();
+    }
+
+    function onWheel(event) {
+      cameraDistance += event.deltaY * 0.1;
+      cameraDistance = Math.max(15, Math.min(120, cameraDistance));
+      updateCameraPosition();
+    }
+
+    function onMouseClick(event) {
+      const raycaster = new THREE.Raycaster();
+      const mouse = new THREE.Vector2();
+
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(planets);
+
+      if (intersects.length > 0) {
+        const planet = intersects[0].object;
+        showPlanetInfo(planet.userData.planetInfo);
+      } else {
+        closePlanetInfo();
+      }
+    }
+
+    function updateCameraPosition() {
+      const x = cameraDistance * Math.cos(cameraAngleX) * Math.sin(cameraAngleY);
+      const y = cameraDistance * Math.sin(cameraAngleX);
+      const z = cameraDistance * Math.cos(cameraAngleX) * Math.cos(cameraAngleY);
+
+      camera.position.set(x, y, z);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('playPauseBtn');
+      btn.textContent = isPlaying ? '⏸️ Pausar' : '▶️ Play';
+      btn.classList.toggle('active', !isPlaying);
+    }
+
+    function showPlanetInfo(info) {
+      document.getElementById('planetName').textContent = info.name;
+      document.getElementById('planetDistance').textContent = info.distance;
+      document.getElementById('planetDiameter').textContent = info.diameter;
+      document.getElementById('planetDescription').textContent = info.description;
+      document.getElementById('planetInfo').style.display = 'block';
+    }
+
+    function closePlanetInfo() {
+      document.getElementById('planetInfo').style.display = 'none';
+    }
+
+    function onWindowResize() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (isPlaying) {
+        planets.forEach((planet, index) => {
+          if (index === 0) {
+            planet.rotation.y += 0.005 * speed;
+            const pulse = Math.sin(Date.now() * 0.002) * 0.03 + 1;
+            planet.scale.setScalar(pulse);
+          } else {
+            const planetData = planetsData[index];
+            planet.userData.angle += planetData.speed * speed;
+
+            planet.position.x = Math.cos(planet.userData.angle) * planetData.distance;
+            planet.position.z = Math.sin(planet.userData.angle) * planetData.distance;
+            planet.rotation.y += 0.01 * speed;
+          }
+        });
+
+        if (textMesh) {
+          textMesh.rotation.y += 0.001 * speed;
+          const float = Math.sin(Date.now() * 0.0008) * 0.2;
+          textMesh.position.y = 5 + float;
+        }
+
+        if (textRingGroup) {
+          textRingGroup.rotation.y += 0.0005 * speed;
+        }
+
+        updateLightFlashes();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+
+</html>
